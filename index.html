@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Business Brain ? CEO View</title>
+    <meta name="description" content="Business Brain ? An all-in-one Executive Dashboard for E?commerce Owners." />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://unpkg.com" crossorigin />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['ui-sans-serif', 'system-ui', 'Inter', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol'],
+            },
+            colors: {
+              ink: {
+                50: '#F6F7FB',
+                100: '#ECEFF7',
+                200: '#D7DDF0',
+                300: '#B5C0E3',
+                400: '#8A9FD1',
+                500: '#667EC2',
+                600: '#4A62AA',
+                700: '#3C4E89',
+                800: '#2D3A66',
+                900: '#1F2847',
+                950: '#141A30',
+              },
+              brand: {
+                50: '#F3FAFF',
+                100: '#E4F4FF',
+                200: '#C7E7FF',
+                300: '#9BD6FF',
+                400: '#64BDFF',
+                500: '#369EFF',
+                600: '#1B7FE5',
+                700: '#1565B5',
+                800: '#124F90',
+                900: '#143F72',
+                950: '#0B284B',
+              },
+              success: {
+                500: '#12B981',
+                600: '#059669',
+              },
+              warning: {
+                500: '#F59E0B',
+              },
+              danger: {
+                500: '#EF4444',
+              },
+            },
+            boxShadow: {
+              'elevated': '0 10px 25px -10px rgba(0,0,0,0.25), 0 6px 10px -8px rgba(0,0,0,0.15)',
+              'soft': '0 8px 24px rgba(2, 6, 23, 0.08)',
+              'glow': '0 0 0 3px rgba(54,158,255,0.25)',
+            },
+            backdropBlur: {
+              xs: '2px',
+            },
+          }
+        }
+      }
+    </script>
+    <style>
+      .glass {
+        background: linear-gradient(180deg, rgba(255,255,255,0.8), rgba(255,255,255,0.65));
+        backdrop-filter: blur(8px);
+      }
+      .dark-glass {
+        background: linear-gradient(180deg, rgba(31,40,71,0.75), rgba(20,26,48,0.75));
+        backdrop-filter: blur(10px);
+      }
+      .num-anim {
+        transition: color .2s ease, transform .2s ease;
+      }
+      .num-anim.bump {
+        transform: translateY(-2px);
+        color: #12B981;
+      }
+      .card-border {
+        border: 1px solid rgba(20,26,48,0.08);
+      }
+      .hero-gradient {
+        background: radial-gradient(1200px 600px at 10% -10%, rgba(54,158,255,0.12), transparent 60%),
+                    radial-gradient(1200px 600px at 90% -10%, rgba(18,79,144,0.12), transparent 60%),
+                    linear-gradient(180deg, #0B284B 0%, #141A30 100%);
+      }
+    </style>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  </head>
+  <body class="min-h-screen bg-ink-50 text-slate-900">
+    <div id="app" class="min-h-screen hero-gradient text-white">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-40 border-b border-white/10 bg-gradient-to-b from-white/5 to-transparent backdrop-blur-md">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="h-9 w-9 rounded-xl bg-brand-500 shadow-glow grid place-items-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 12l6 6L20 6" />
+              </svg>
+            </div>
+            <div>
+              <div class="text-lg font-semibold tracking-tight">Business Brain</div>
+              <div class="text-xs text-white/70">The Executive OS for E?commerce</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="hidden md:flex items-center rounded-full bg-white/10 px-2 py-1 text-sm text-white/80">
+              <button @click="setRange('7d')" :class="['px-3 py-1 rounded-full', range==='7d' ? 'bg-white/20 text-white' : '']">7d</button>
+              <button @click="setRange('30d')" :class="['px-3 py-1 rounded-full', range==='30d' ? 'bg-white/20 text-white' : '']">30d</button>
+              <button @click="setRange('90d')" :class="['px-3 py-1 rounded-full', range==='90d' ? 'bg-white/20 text-white' : '']">90d</button>
+            </div>
+            <button @click="openConnect()" class="inline-flex items-center gap-2 rounded-xl bg-white/90 px-4 py-2 text-ink-900 hover:bg-white shadow-elevated transition">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-brand-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12l2 2 4-4m5 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span class="font-medium">Connect Data</span>
+            </button>
+            <button class="hidden sm:inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2 hover:bg-brand-600 transition shadow-glow">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h18M3 12h18M3 17h18" />
+              </svg>
+              <span class="font-medium">CEO View</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content -->
+      <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Title row -->
+        <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">CEO View</h1>
+            <p class="text-white/70 text-sm">A premium executive summary of your business health.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="rounded-xl bg-white/10 px-3 py-2 text-sm">
+              <span class="text-white/70 mr-2">Show</span>
+              <button @click="mode='today'" :class="['px-3 py-1 rounded-lg', mode==='today'?'bg-white text-ink-900':'text-white/80 hover:bg-white/10']">Today</button>
+              <button @click="mode='month'" :class="['px-3 py-1 rounded-lg', mode==='month'?'bg-white text-ink-900':'text-white/80 hover:bg-white/10']">Month</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI cards -->
+        <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+          <!-- Total Revenue -->
+          <div class="dark-glass rounded-2xl p-5 shadow-soft card-border">
+            <div class="flex items-center justify-between">
+              <div class="text-white/80 text-sm">Total Revenue ({{ modeLabel }})</div>
+              <div class="rounded-lg bg-emerald-500/15 text-emerald-300 text-xs px-2 py-1">Live</div>
+            </div>
+            <div class="mt-3 flex items-end justify-between">
+              <div class="text-3xl font-semibold num-anim" :class="{'bump': bumpKey==='rev'}">{{ formatCurrency(kpis.revenue) }}</div>
+              <div class="text-right">
+                <div :class="['text-sm font-medium', kpis.revenueDelta>=0 ? 'text-emerald-300' : 'text-rose-300']">
+                  <span v-if="kpis.revenueDelta>=0">?</span><span v-else>?</span>
+                  {{ Math.abs(kpis.revenueDelta).toFixed(1) }}%
+                </div>
+                <div class="text-xs text-white/60">vs prev {{ compareLabel }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- True Net Profit -->
+          <div class="dark-glass rounded-2xl p-5 shadow-soft card-border">
+            <div class="flex items-center justify-between">
+              <div class="text-white/80 text-sm">True Net Profit (after Ads & Tax)</div>
+              <div class="rounded-lg bg-brand-500/15 text-brand-200 text-xs px-2 py-1">Smart</div>
+            </div>
+            <div class="mt-3 flex items-end justify-between">
+              <div class="text-3xl font-semibold num-anim" :class="{'bump': bumpKey==='profit'}">{{ formatCurrency(kpis.netProfit) }}</div>
+              <div class="text-right">
+                <div :class="['text-sm font-medium', kpis.netProfitDelta>=0 ? 'text-emerald-300' : 'text-rose-300']">
+                  <span v-if="kpis.netProfitDelta>=0">?</span><span v-else>?</span>
+                  {{ Math.abs(kpis.netProfitDelta).toFixed(1) }}%
+                </div>
+                <div class="text-xs text-white/60">Margin {{ (kpis.margin*100).toFixed(1) }}%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cash Runway -->
+          <div class="dark-glass rounded-2xl p-5 shadow-soft card-border">
+            <div class="flex items-center justify-between">
+              <div class="text-white/80 text-sm">Cash Runway</div>
+              <div class="rounded-lg bg-yellow-500/15 text-yellow-200 text-xs px-2 py-1">Liquidity</div>
+            </div>
+            <div class="mt-3 flex items-end justify-between">
+              <div class="text-3xl font-semibold num-anim" :class="{'bump': bumpKey==='runway'}">{{ kpis.runwayDaysDisplay }}</div>
+              <div class="text-right">
+                <div class="text-sm text-white/80">{{ formatCurrency(kpis.cashBalance) }}</div>
+                <div class="text-xs text-white/60">Cash balance</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Valuation Estimate -->
+          <div class="dark-glass rounded-2xl p-5 shadow-soft card-border">
+            <div class="flex items-center justify-between">
+              <div class="text-white/80 text-sm">Valuation Estimate</div>
+              <div class="rounded-lg bg-purple-500/15 text-purple-200 text-xs px-2 py-1">AI</div>
+            </div>
+            <div class="mt-3 flex items-end justify-between">
+              <div class="text-3xl font-semibold num-anim" :class="{'bump': bumpKey==='valuation'}">{{ formatCurrency(kpis.valuation) }}</div>
+              <div class="text-right">
+                <div class="text-sm text-white/80">x{{ valuationMultiple.toFixed(1) }} profit</div>
+                <div class="text-xs text-white/60">Trailing 12 mo (est.)</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Chart + Insight -->
+        <section class="mt-6 grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <!-- Chart -->
+          <div class="xl:col-span-2 dark-glass rounded-2xl p-5 shadow-soft card-border">
+            <div class="flex items-center justify-between">
+              <div class="text-white/90 font-medium">Ad Spend vs Net Profit ({{ range.toUpperCase() }})</div>
+              <div class="text-xs text-white/60">Daily data ? last {{ rangeDays }} days</div>
+            </div>
+            <div class="mt-4">
+              <canvas id="bb-chart" height="120"></canvas>
+            </div>
+          </div>
+
+          <!-- Plain English Insight -->
+          <div class="dark-glass rounded-2xl p-5 shadow-soft card-border">
+            <div class="flex items-center justify-between">
+              <div class="text-white/90 font-medium">In Plain English</div>
+              <button @click="refreshInsights" class="text-xs rounded-lg bg-white/10 px-2 py-1 hover:bg-white/15">Refresh</button>
+            </div>
+            <div class="mt-3 space-y-3">
+              <div class="rounded-xl bg-white/5 p-4">
+                <p class="text-white/90 leading-relaxed" v-html="insightText"></p>
+              </div>
+              <div class="grid grid-cols-3 gap-3">
+                <div class="rounded-xl bg-emerald-500/10 p-3">
+                  <div class="text-xs text-emerald-200">ROAS</div>
+                  <div class="text-lg font-semibold">{{ roas.toFixed(2) }}x</div>
+                </div>
+                <div class="rounded-xl bg-sky-500/10 p-3">
+                  <div class="text-xs text-sky-200">AOV</div>
+                  <div class="text-lg font-semibold">{{ formatCurrency(aov) }}</div>
+                </div>
+                <div class="rounded-xl bg-yellow-500/10 p-3">
+                  <div class="text-xs text-yellow-200">Refunds</div>
+                  <div class="text-lg font-semibold">{{ (refundRate*100).toFixed(1) }}%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Connect Data Modal -->
+      <div v-if="connectOpen" class="fixed inset-0 z-50 flex items-center justify-center">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-xs" @click="closeConnect()"></div>
+        <div class="relative w-full max-w-2xl mx-4 rounded-2xl bg-white text-ink-900 shadow-elevated overflow-hidden">
+          <div class="p-5 border-b flex items-center justify-between">
+            <div class="font-semibold">Connect your data</div>
+            <button @click="closeConnect()" class="p-1 rounded-lg hover:bg-slate-100">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+          <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label class="flex items-center gap-3 p-3 rounded-xl border hover:border-brand-400 hover:bg-brand-50/40 cursor-pointer">
+              <input type="checkbox" v-model="providers.shopify" class="rounded-md text-brand-600 focus:ring-brand-500" />
+              <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/shopify.svg" alt="Shopify" class="h-5 w-5" />
+              <div class="font-medium">Shopify</div>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border hover:border-brand-400 hover:bg-brand-50/40 cursor-pointer">
+              <input type="checkbox" v-model="providers.stripe" class="rounded-md text-brand-600 focus:ring-brand-500" />
+              <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/stripe.svg" alt="Stripe" class="h-5 w-5" />
+              <div class="font-medium">Stripe</div>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border hover:border-brand-400 hover:bg-brand-50/40 cursor-pointer">
+              <input type="checkbox" v-model="providers.meta" class="rounded-md text-brand-600 focus:ring-brand-500" />
+              <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/meta.svg" alt="Meta" class="h-5 w-5" />
+              <div class="font-medium">Meta Ads</div>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border hover:border-brand-400 hover:bg-brand-50/40 cursor-pointer">
+              <input type="checkbox" v-model="providers.google" class="rounded-md text-brand-600 focus:ring-brand-500" />
+              <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/googleads.svg" alt="Google Ads" class="h-5 w-5" />
+              <div class="font-medium">Google Ads</div>
+            </label>
+          </div>
+          <div class="px-5 pb-5">
+            <div v-if="connectStep==='idle'" class="flex items-center justify-between">
+              <div class="text-sm text-slate-600">Select your sources and connect securely.</div>
+              <button :disabled="!canConnect" @click="startConnect" class="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2 text-white hover:bg-brand-700 disabled:opacity-40">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M12 20a8 8 0 100-16 8 8 0 000 16z" />
+                </svg>
+                Connect Selected
+              </button>
+            </div>
+            <div v-else class="rounded-xl bg-slate-50 p-4 border text-sm">
+              <div class="flex items-center gap-2 mb-2">
+                <span v-if="connectStep!=='done'" class="h-2 w-2 rounded-full bg-brand-500 animate-pulse"></span>
+                <span v-else class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                <span class="font-medium">{{ connectStatus.message }}</span>
+              </div>
+              <ul class="space-y-2">
+                <li v-for="(s, i) in connectStatus.steps" :key="i" class="flex items-center gap-2">
+                  <span v-if="s.state==='pending'" class="h-3 w-3 rounded-full bg-slate-300"></span>
+                  <span v-else-if="s.state==='active'" class="h-3 w-3 rounded-full bg-brand-500 animate-ping"></span>
+                  <span v-else class="h-3 w-3 rounded-full bg-emerald-500"></span>
+                  <span :class="{'text-slate-500': s.state==='pending', 'text-brand-700': s.state==='active', 'text-emerald-700': s.state==='done'}">{{ s.label }}</span>
+                </li>
+              </ul>
+              <div v-if="connectStep==='done'" class="mt-3 flex items-center justify-between">
+                <div class="text-emerald-700 font-medium">All set! Your dashboard is now live.</div>
+                <button @click="finishConnect" class="rounded-lg bg-emerald-600 text-white px-3 py-1.5 hover:bg-emerald-700">Continue</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const { createApp, nextTick, watch } = Vue;
+
+      function formatCurrency(amount) {
+        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(amount);
+      }
+
+      function seededRandom(seed) {
+        // Simple LCG for reproducible sequences
+        let s = seed % 2147483647;
+        if (s <= 0) s += 2147483646;
+        return () => (s = s * 16807 % 2147483647) / 2147483647;
+      }
+
+      function generateSeries(days, seed = 42, scale = 1) {
+        const rand = seededRandom(seed);
+        const data = [];
+        const today = new Date();
+        let cashIn = 0;
+        let cashOut = 0;
+        for (let i = days - 1; i >= 0; i--) {
+          const date = new Date(today);
+          date.setDate(today.getDate() - i);
+          // revenue base influenced by slight seasonality and noise
+          const seasonal = 0.9 + 0.2 * Math.sin(i / 3);
+          const revenue = Math.round((15000 + 5000 * rand() + 2500 * seasonal) * scale);
+          const adSpend = Math.round((0.20 + 0.08 * rand()) * revenue); // 20-28% of revenue
+          const cogs = Math.round(0.35 * revenue); // 35% COGS
+          const grossProfit = revenue - cogs;
+          const preTax = grossProfit - adSpend;
+          const tax = preTax > 0 ? Math.round(0.09 * preTax) : 0; // 9% effective tax
+          const netProfit = preTax - tax;
+          const orders = Math.max(1, Math.round(revenue / (80 + 120 * rand()))); // AOV 80-200
+          const refunds = Math.round(0.015 * orders); // ~1.5% refunds
+          data.push({ date, revenue, adSpend, cogs, tax, netProfit, orders, refunds });
+          cashIn += revenue;
+          cashOut += adSpend + cogs + tax;
+        }
+        return { data, cashIn, cashOut };
+      }
+
+      createApp({
+        data() {
+          const initialRange = '30d';
+          const rangeToDays = { '7d': 7, '30d': 30, '90d': 90 };
+          const { data } = generateSeries(rangeToDays[initialRange], 47, 1);
+          return {
+            formatCurrency,
+            range: initialRange,
+            mode: 'today',
+            valuationMultiple: 3.6,
+            dataset: data,
+            chart: null,
+            insightText: '',
+            bumpKey: '',
+            connectOpen: false,
+            providers: { shopify: true, stripe: true, meta: false, google: false },
+            connectStep: 'idle', // idle | running | done
+            connectStatus: {
+              message: 'Ready to connect',
+              steps: [
+                { label: 'Creating secure link...', state: 'pending' },
+                { label: 'Authorizing providers...', state: 'pending' },
+                { label: 'Fetching sample data...', state: 'pending' },
+                { label: 'Normalizing metrics...', state: 'pending' },
+              ]
+            },
+          };
+        },
+        computed: {
+          rangeDays() {
+            return this.range === '7d' ? 7 : this.range === '90d' ? 90 : 30;
+          },
+          modeLabel() {
+            return this.mode === 'today' ? 'Today' : 'Month';
+          },
+          compareLabel() {
+            return this.mode === 'today' ? 'day' : 'month';
+          },
+          kpis() {
+            const days = this.rangeDays;
+            const recent = this.dataset.slice(-days);
+            const prev = this.dataset.slice(-(2 * days), -days);
+            const today = this.dataset[this.dataset.length - 1];
+            const sum = (arr, key) => arr.reduce((a, b) => a + b[key], 0);
+            const revenuePeriod = this.mode === 'today' ? today.revenue : sum(recent, 'revenue');
+            const revenuePrev = this.mode === 'today' ? (this.dataset[this.dataset.length - 2]?.revenue || today.revenue) : sum(prev, 'revenue') || revenuePeriod * 0.9;
+            const cogsPeriod = this.mode === 'today' ? today.cogs : sum(recent, 'cogs');
+            const adSpendPeriod = this.mode === 'today' ? today.adSpend : sum(recent, 'adSpend');
+            const taxPeriod = this.mode === 'today' ? today.tax : sum(recent, 'tax');
+            const netProfit = revenuePeriod - cogsPeriod - adSpendPeriod - taxPeriod;
+            const netProfitPrev = this.mode === 'today'
+              ? (this.dataset[this.dataset.length - 2]?.netProfit || today.netProfit)
+              : (sum(prev, 'revenue') - sum(prev, 'cogs') - sum(prev, 'adSpend') - sum(prev, 'tax')) || netProfit * 0.9;
+            const revenueDelta = ((revenuePeriod - revenuePrev) / Math.max(1, revenuePrev)) * 100;
+            const netProfitDelta = ((netProfit - netProfitPrev) / Math.max(1, Math.abs(netProfitPrev))) * 100;
+            const margin = revenuePeriod > 0 ? netProfit / revenuePeriod : 0;
+            // Cash and runway
+            const cashBalance = Math.max(150000, 250000 + (netProfit > 0 ? netProfit * 2 : netProfit)); // synthetic
+            const avgDaily = (sum(recent, 'netProfit')) / Math.max(1, recent.length);
+            const burn = avgDaily < 0 ? -avgDaily : 1200; // overhead if profitable
+            const runwayDays = burn > 0 ? Math.round(cashBalance / burn) : 365;
+            const runwayDaysDisplay = runwayDays >= 365 ? '12+ mo' : `${runwayDays} days`;
+            // Valuation
+            const monthlyProfit = this.mode === 'today' ? (avgDaily * 30) : (sum(recent, 'netProfit') / 1); // monthly aggregate
+            const valuation = Math.max(0, Math.round(Math.max(0, monthlyProfit) * 12 * this.valuationMultiple));
+            return {
+              revenue: revenuePeriod,
+              revenueDelta,
+              netProfit,
+              netProfitDelta,
+              margin,
+              cashBalance,
+              runwayDays,
+              runwayDaysDisplay,
+              valuation,
+            };
+          },
+          roas() {
+            const days = this.rangeDays;
+            const recent = this.dataset.slice(-days);
+            const rev = recent.reduce((a, b) => a + b.revenue, 0);
+            const spend = recent.reduce((a, b) => a + b.adSpend, 0);
+            return spend > 0 ? rev / spend : 0;
+          },
+          aov() {
+            const days = this.rangeDays;
+            const recent = this.dataset.slice(-days);
+            const rev = recent.reduce((a, b) => a + b.revenue, 0);
+            const orders = recent.reduce((a, b) => a + b.orders, 0) || 1;
+            return rev / orders;
+          },
+          refundRate() {
+            const days = this.rangeDays;
+            const recent = this.dataset.slice(-days);
+            const refunds = recent.reduce((a, b) => a + b.refunds, 0);
+            const orders = recent.reduce((a, b) => a + b.orders, 0) || 1;
+            return refunds / orders;
+          }
+        },
+        methods: {
+          formatCurrency,
+          setRange(r) {
+            if (this.range === r) return;
+            this.range = r;
+            const seed = r === '7d' ? 101 : r === '30d' ? 47 : 77;
+            const scale = r === '7d' ? 0.9 : r === '30d' ? 1 : 1.05;
+            const { data } = generateSeries(this.rangeDays, seed, scale);
+            this.dataset = data;
+            this.bump('rev'); this.bump('profit'); this.bump('runway'); this.bump('valuation');
+            this.updateChart();
+            this.refreshInsights();
+          },
+          bump(key) {
+            this.bumpKey = key;
+            setTimeout(() => (this.bumpKey = ''), 300);
+          },
+          labels() {
+            return this.dataset.map(d => {
+              const m = d.date.getMonth() + 1, day = d.date.getDate();
+              return `${m}/${day}`;
+            });
+          },
+          updateChart() {
+            const ctx = document.getElementById('bb-chart').getContext('2d');
+            const labels = this.labels();
+            const ad = this.dataset.map(d => d.adSpend);
+            const profit = this.dataset.map(d => d.netProfit);
+            if (this.chart) {
+              this.chart.data.labels = labels;
+              this.chart.data.datasets[0].data = ad;
+              this.chart.data.datasets[1].data = profit;
+              this.chart.update();
+              return;
+            }
+            const gradient1 = ctx.createLinearGradient(0, 0, 0, 180);
+            gradient1.addColorStop(0, 'rgba(54,158,255,0.35)');
+            gradient1.addColorStop(1, 'rgba(54,158,255,0.00)');
+            const gradient2 = ctx.createLinearGradient(0, 0, 0, 180);
+            gradient2.addColorStop(0, 'rgba(16,185,129,0.35)');
+            gradient2.addColorStop(1, 'rgba(16,185,129,0.00)');
+            this.chart = new Chart(ctx, {
+              type: 'line',
+              data: {
+                labels,
+                datasets: [
+                  {
+                    label: 'Ad Spend',
+                    data: ad,
+                    tension: 0.35,
+                    borderColor: '#369EFF',
+                    backgroundColor: gradient1,
+                    fill: true,
+                    borderWidth: 2,
+                    pointRadius: 0,
+                  },
+                  {
+                    label: 'Net Profit',
+                    data: profit,
+                    tension: 0.35,
+                    borderColor: '#10B981',
+                    backgroundColor: gradient2,
+                    fill: true,
+                    borderWidth: 2,
+                    pointRadius: 0,
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                  legend: { labels: { color: '#E5E7EB' } },
+                  tooltip: {
+                    callbacks: {
+                      label: (ctx) => `${ctx.dataset.label}: ${formatCurrency(ctx.raw)}`
+                    }
+                  }
+                },
+                scales: {
+                  x: { ticks: { color: '#CBD5E1' }, grid: { color: 'rgba(203,213,225,0.1)' } },
+                  y: { ticks: { color: '#CBD5E1', callback: v => '$' + (v/1000).toFixed(0) + 'k' }, grid: { color: 'rgba(203,213,225,0.1)' } }
+                }
+              }
+            });
+          },
+          refreshInsights() {
+            const days = this.rangeDays;
+            const recent = this.dataset.slice(-days);
+            const prev = this.dataset.slice(-(2*days), -days);
+            const sum = (arr, key) => arr.reduce((a, b) => a + b[key], 0);
+            const rev = sum(recent, 'revenue'), prevRev = sum(prev, 'revenue') || rev * 0.92;
+            const profit = sum(recent, 'netProfit'), prevProfit = (sum(prev, 'revenue') - sum(prev, 'cogs') - sum(prev, 'adSpend') - sum(prev, 'tax')) || profit * 0.85;
+            const spend = sum(recent, 'adSpend');
+            const roas = spend > 0 ? rev / spend : 0;
+            const growthRev = ((rev - prevRev) / Math.max(1, prevRev)) * 100;
+            const growthProfit = ((profit - prevProfit) / Math.max(1, Math.abs(prevProfit))) * 100;
+            const dirRev = growthRev >= 0 ? 'up' : 'down';
+            const dirProfit = growthProfit >= 0 ? 'up' : 'down';
+            const margin = rev > 0 ? profit / rev : 0;
+            const aov = rev / Math.max(1, recent.reduce((a,b)=>a+b.orders, 0));
+            const refundRate = (recent.reduce((a,b)=>a+b.refunds, 0)) / Math.max(1, recent.reduce((a,b)=>a+b.orders, 0));
+            const runway = this.kpis.runwayDays;
+            const valuation = this.kpis.valuation;
+            this.insightText = `
+              <strong>Revenue</strong> is <span class="${dirRev==='up'?'text-emerald-300':'text-rose-300'}">${dirRev} ${Math.abs(growthRev).toFixed(1)}%</span> vs prior ${this.compareLabel}.
+              <strong>Profit</strong> is <span class="${dirProfit==='up'?'text-emerald-300':'text-rose-300'}">${dirProfit} ${Math.abs(growthProfit).toFixed(1)}%</span> with a ${ (margin*100).toFixed(1) }% margin.
+              Your blended <strong>ROAS</strong> is <strong>${roas.toFixed(2)}x</strong> and <strong>AOV</strong> is <strong>${formatCurrency(aov)}</strong>.
+              Refund rate is ${ (refundRate*100).toFixed(1) }%. Cash runway at current burn is <strong>${runway >= 365 ? '12+ months' : runway + ' days'}</strong>.
+              Based on trailing profitability, we estimate valuation around <strong>${formatCurrency(valuation)}</strong>.
+            `;
+          },
+          openConnect() {
+            this.connectOpen = true;
+            this.connectStep = 'idle';
+            this.connectStatus.message = 'Ready to connect';
+            this.connectStatus.steps.forEach(s => s.state = 'pending');
+          },
+          closeConnect() {
+            if (this.connectStep === 'running') return;
+            this.connectOpen = false;
+          },
+          finishConnect() {
+            this.connectOpen = false;
+            // confetti celebration
+            confetti({
+              particleCount: 120,
+              spread: 70,
+              origin: { y: 0.6 }
+            });
+          },
+          get canConnect() {
+            return Object.values(this.providers).some(Boolean);
+          },
+          startConnect() {
+            if (!this.canConnect) return;
+            this.connectStep = 'running';
+            this.connectStatus.message = 'Connecting securely...';
+            this.connectStatus.steps[0].state = 'active';
+            // Simulated stepper
+            setTimeout(() => {
+              this.connectStatus.steps[0].state = 'done';
+              this.connectStatus.steps[1].state = 'active';
+              this.connectStatus.message = 'Authorizing with providers...';
+            }, 800);
+            setTimeout(() => {
+              this.connectStatus.steps[1].state = 'done';
+              this.connectStatus.steps[2].state = 'active';
+              this.connectStatus.message = 'Fetching sample data...';
+            }, 1800);
+            setTimeout(() => {
+              this.connectStatus.steps[2].state = 'done';
+              this.connectStatus.steps[3].state = 'active';
+              this.connectStatus.message = 'Normalizing metrics...';
+            }, 3000);
+            setTimeout(async () => {
+              this.connectStatus.steps[3].state = 'done';
+              this.connectStatus.message = 'Connected!';
+              this.connectStep = 'done';
+              // Replace dataset with "richer" series (slightly larger scale)
+              const { data } = generateSeries(this.rangeDays, 123, 1.12);
+              this.dataset = data;
+              this.bump('rev'); this.bump('profit'); this.bump('runway'); this.bump('valuation');
+              await nextTick();
+              this.updateChart();
+              this.refreshInsights();
+            }, 4200);
+          }
+        },
+        mounted() {
+          this.updateChart();
+          this.refreshInsights();
+        },
+        watch: {
+          mode() {
+            this.bump('rev'); this.bump('profit'); this.bump('runway'); this.bump('valuation');
+          }
+        }
+      }).mount('#app');
+    </script>
+  </body>
+</html>
+
